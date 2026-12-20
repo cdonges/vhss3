@@ -102,6 +102,13 @@ cp /path/to/client-secrets.json /path/to/youtube-token.json ./secrets/
 Create a `.env` file next to `compose.yml` with your own credentials and the
 absolute paths to those OAuth files:
 
+Generate a separate random value for each S3 credential by running this command
+twice, then replace the two placeholders below with its outputs:
+
+```sh
+openssl rand -hex 32
+```
+
 ```dotenv
 VHSS3_ACCESS_KEY=replace-with-a-random-access-key
 VHSS3_SECRET_KEY=replace-with-a-long-random-secret
