@@ -22,17 +22,53 @@ object with VHSFS and uploads the resulting video to YouTube.
 
 ### YouTube OAuth credentials
 
-Create a Google Cloud project, enable the YouTube Data API v3, configure its
-OAuth consent screen, and create an OAuth client ID. Download the client
-secrets JSON; the application accepts Google's `installed` or `web` client
-configuration and needs its `client_id`, `client_secret`, and `token_uri`.
+1. In [Google Cloud Console](https://console.cloud.google.com/), create or
+   select a project and enable **YouTube Data API v3**.
+2. Configure the OAuth consent screen (Google Auth Platform). If the app is in
+   testing mode, add the Google account that owns the YouTube channel as a
+   test user.
+3. Create an **OAuth client ID**. For the OAuth Playground steps below, choose
+   **Web application** and add
+   `https://developers.google.com/oauthplayground` as an authorized redirect
+   URI. Download the client JSON from the OAuth client entry. Do not create a
+   service account; YouTube channel access requires user OAuth.
+4. Open the official [Google OAuth 2.0
+   Playground](https://developers.google.com/oauthplayground/). Open its
+   settings, enable **Use your own OAuth credentials**, and enter the client
+   ID and client secret from the downloaded JSON. Set access type to **Offline**
+   and prompt to **Consent**.
+   Using your own client credentials avoids the Playground's default refresh
+   token expiring after 24 hours. The Playground sends your client credentials
+   to Google's server to proxy the OAuth flow; use only the official Google
+   page and do not share links containing credentials or tokens.
+5. In Step 1 of the Playground, enter and authorize these scopes:
 
-Authorize the YouTube account that will own the videos and obtain an OAuth
-token JSON containing a **refresh token**. The authorization must include both
-scopes:
+   - `https://www.googleapis.com/auth/youtube.upload` allows `PutObject` to
+     upload videos.
+   - `https://www.googleapis.com/auth/youtube.force-ssl` allows `DeleteObject`
+     to delete videos.
 
-- `youtube.upload` allows `PutObject` to upload videos.
-- `youtube.force-ssl` allows `DeleteObject` to delete videos.
+   Sign in as the account that owns the channel and approve access. In Step 2,
+   exchange the authorization code for tokens. The response must contain a
+   `refresh_token`.
+6. Save the downloaded client JSON as `client-secrets.json`. Create
+   `youtube-token.json` containing the refresh token:
+
+   ```json
+   {
+     "refresh_token": "YOUR_REFRESH_TOKEN"
+   }
+   ```
+
+   Keep both files private. The client JSON contains the OAuth client secret;
+   the token JSON contains a credential that can access the YouTube account.
+   Never commit or share either file. If the token response has no refresh
+   token, revoke the app's existing grant from the Google account and repeat
+   authorization with **Consent** and **Offline** selected.
+
+For OAuth consent screens left in **Testing**, Google may expire refresh tokens
+after seven days. For ongoing use, configure the consent screen appropriately
+for the intended audience and comply with any Google verification requirements.
 
 The service reads the client secrets and token files at startup, refreshes
 access tokens in memory, and does not write refreshed tokens back to disk. Keep
