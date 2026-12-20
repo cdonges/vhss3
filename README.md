@@ -162,6 +162,28 @@ aws --endpoint-url http://localhost:9000 s3api list-objects-v2 \
   --bucket archives
 ```
 
+For an end-to-end upload, read, compare, and delete, use
+[`examples/s3-roundtrip.sh`](./examples/s3-roundtrip.sh). It needs AWS CLI and
+an existing bucket. For example, from the project directory:
+
+```sh
+set -a
+. ./.env
+set +a
+export AWS_ACCESS_KEY_ID="$VHSS3_ACCESS_KEY"
+export AWS_SECRET_ACCESS_KEY="$VHSS3_SECRET_KEY"
+export AWS_DEFAULT_REGION=us-east-1
+
+aws --endpoint-url http://localhost:9000 s3 mb s3://vhss3-demo
+bash examples/s3-roundtrip.sh vhss3-demo ./sample.mp4
+```
+
+The script uploads the local file as an S3 object, downloads it and verifies
+the bytes, then deletes the object and its YouTube video. It generates a unique
+object key and attempts cleanup if a step fails. The bucket remains after the
+test; bucket deletion is not implemented. The file may be a video, but the
+gateway stores its contents as a VHSFS-encoded YouTube video.
+
 S3 region should be `us-east-1`. The returned ETag is the MD5 of the uploaded
 object. `HeadObject` also returns `x-amz-meta-youtube-video-id`. `GetObject`
 downloads and decodes on a cache miss, then supports HTTP byte-range reads from
