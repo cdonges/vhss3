@@ -1,0 +1,16 @@
+services:
+  vhss3:
+    image: ghcr.io/cdonges/vhss3:latest
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:9000:9000"
+    environment:
+      VHSS3_ACCESS_KEY: ${VHSS3_ACCESS_KEY:?Set VHSS3_ACCESS_KEY in .env}
+      VHSS3_SECRET_KEY: ${VHSS3_SECRET_KEY:?Set VHSS3_SECRET_KEY in .env}
+      VHSS3_VIDEO_CACHE_TTL: ${VHSS3_VIDEO_CACHE_TTL:-24h}
+      YOUTUBE_CLIENT_SECRETS: /run/secrets/youtube-client-secrets.json
+      YOUTUBE_TOKEN: /run/secrets/youtube-token.json
+    volumes:
+      - ./data:/data
+      - ${YOUTUBE_CLIENT_SECRETS_FILE:?Set YOUTUBE_CLIENT_SECRETS_FILE in .env}:/run/secrets/youtube-client-secrets.json:ro
+      - ${YOUTUBE_TOKEN_FILE:?Set YOUTUBE_TOKEN_FILE in .env}:/run/secrets/youtube-token.json:ro

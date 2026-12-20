@@ -1,0 +1,22 @@
+# Local runtime data and credentials
+/data/
+/secrets/
+.env
+.env.*
+!.env.example
+/.vscode/settings.json
+
+# Go build and test outputs
+/bin/
+/vhss3
+*.test
+coverage.out
+*.prof
+
+# CMake build outputs
+/build/
+/tools/vhsfs-image-dump/build/
+
+# Generated VHSFS media and images
+*.mp4
+*.sqfs

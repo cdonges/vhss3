@@ -1,0 +1,7 @@
+.git
+data
+secrets
+.env
+.env.*
+*.mp4
+*.sqfs
